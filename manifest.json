@@ -1,0 +1,43 @@
+{
+  "name": "LaLiMPS Alarm System",
+  "short_name": "LaLiMPS",
+  "description": "PNP Station Protection Alarm System by Pat Joey Y. Cajuson",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#eef1f7",
+  "theme_color": "#eef1f7",
+  "orientation": "portrait",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "TRIGGER ALARM",
+      "short_name": "ALARM",
+      "description": "Immediately trigger the LaLiMPS alarm",
+      "url": "./index.html?action=alarm",
+      "icons": [
+        {
+          "src": "icon-192.png",
+          "sizes": "192x192"
+        }
+      ]
+    }
+  ],
+  "categories": [
+    "security",
+    "utilities"
+  ],
+  "lang": "en"
+}

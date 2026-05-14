@@ -1,0 +1,1661 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#eef1f7" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="LaLiMPS Alarm" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <title>LaLiMPS Alarm System</title>
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" href="icon-192.png" />
+  <link rel="apple-touch-icon" href="icon-192.png" />
+  <link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@600;700&family=Exo+2:wght@400;500;700;900&display=swap" rel="stylesheet" />
+
+  <style>
+    :root {
+      --red: #c8252b;
+      --red-dark: #9b1a1f;
+      --red-light: #fdecea;
+      --red-glow: rgba(200,37,43,0.25);
+      --gold: #b8860b;
+      --gold-bright: #d4a017;
+      --gold-light: #fdf6e3;
+      --blue: #1a4fa3;
+      --blue-mid: #2563eb;
+      --blue-light: #eff4ff;
+      --bg: #eef1f7;
+      --surface: #ffffff;
+      --surface2: #f5f7fc;
+      --border: #d8dfee;
+      --border2: #c4cce0;
+      --text: #141c30;
+      --text2: #3d4d6e;
+      --gray: #7a87a5;
+      --green: #16a34a;
+      --green-light: #dcfce7;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    body {
+      font-family: 'Exo 2', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      overflow-x: hidden;
+      position: relative;
+    }
+
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(26,79,163,0.055) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(26,79,163,0.055) 1px, transparent 1px);
+      background-size: 36px 36px;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .container {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      max-width: 480px;
+      padding: 20px 16px 40px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 20px;
+      min-height: 100dvh;
+    }
+
+    /* ── Header ── */
+    .header {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      padding-top: 12px;
+      position: relative;
+    }
+
+    .header-top-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      width: 100%;
+    }
+
+    /* PNP logo — white bg removed via mix-blend-mode on light surface */
+    .pnp-logo-wrap {
+      flex-shrink: 0;
+      width: 60px;
+      height: 60px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #fff;
+      border-radius: 50%;
+      box-shadow: 0 2px 10px rgba(26,79,163,0.15);
+      overflow: hidden;
+    }
+
+    .pnp-logo-wrap img {
+      width: 56px;
+      height: 56px;
+      object-fit: contain;
+      mix-blend-mode: multiply;
+    }
+
+    .header-titles {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 2px;
+    }
+
+    .badge {
+      background: var(--blue);
+      border-radius: 4px;
+      padding: 2px 10px;
+      font-size: 9px;
+      font-weight: 700;
+      letter-spacing: 2.5px;
+      color: #fff;
+      text-transform: uppercase;
+    }
+
+    .app-title {
+      font-family: 'Rajdhani', sans-serif;
+      font-size: clamp(24px, 7vw, 36px);
+      font-weight: 700;
+      letter-spacing: 2px;
+      line-height: 1.05;
+      color: var(--text);
+    }
+
+    .app-title span { color: var(--red); }
+
+    .subtitle {
+      font-size: 10px;
+      letter-spacing: 1.5px;
+      color: var(--gray);
+      text-transform: uppercase;
+      text-align: center;
+      width: 100%;
+    }
+
+    /* ── Role badge ── */
+    .role-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      padding: 4px 12px;
+      border-radius: 20px;
+      border: 1px solid;
+    }
+
+    .role-badge.admin {
+      color: var(--gold);
+      border-color: var(--gold-bright);
+      background: var(--gold-light);
+    }
+
+    .role-badge.viewer {
+      color: var(--gray);
+      border-color: var(--border2);
+      background: var(--surface2);
+    }
+
+    /* ── Status bar ── */
+    .status-bar {
+      width: 100%;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      box-shadow: 0 1px 4px rgba(26,79,163,0.07);
+    }
+
+    .status-indicator {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 1px;
+      color: var(--text2);
+    }
+
+    .dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--green);
+      box-shadow: 0 0 6px var(--green);
+      animation: pulse-green 2s infinite;
+      flex-shrink: 0;
+    }
+
+    .dot.offline { background: var(--red); box-shadow: 0 0 6px var(--red); animation: none; }
+    .dot.connecting { background: var(--gold-bright); box-shadow: 0 0 6px var(--gold-bright); animation: pulse-gold 1s infinite; }
+
+    @keyframes pulse-green {
+      0%,100% { box-shadow: 0 0 3px var(--green); }
+      50% { box-shadow: 0 0 10px var(--green); }
+    }
+    @keyframes pulse-gold {
+      0%,100% { box-shadow: 0 0 3px var(--gold-bright); }
+      50% { box-shadow: 0 0 10px var(--gold-bright); }
+    }
+
+    .device-count {
+      font-size: 11px;
+      color: var(--text2);
+      background: var(--blue-light);
+      padding: 4px 12px;
+      border-radius: 20px;
+      font-weight: 600;
+    }
+
+    /* ── Alarm Ring ── */
+    .alarm-ring-wrap {
+      position: relative;
+      width: 260px;
+      height: 260px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .ring {
+      position: absolute;
+      border-radius: 50%;
+      border: 2px solid rgba(26,79,163,0.18);
+      animation: expand 3s ease-out infinite;
+    }
+    .ring:nth-child(1) { width: 100%; height: 100%; animation-delay: 0s; }
+    .ring:nth-child(2) { width: 80%; height: 80%; animation-delay: 1s; }
+    .ring:nth-child(3) { width: 60%; height: 60%; animation-delay: 2s; }
+
+    @keyframes expand {
+      0% { opacity: 0.7; transform: scale(0.9); }
+      100% { opacity: 0; transform: scale(1.15); }
+    }
+
+    body.alarming .ring { border-color: var(--red-glow); }
+    body.alarming .ring:nth-child(1) { animation: expand-alarm 0.8s ease-out infinite; }
+    body.alarming .ring:nth-child(2) { animation: expand-alarm 0.8s ease-out infinite; animation-delay: 0.27s; }
+    body.alarming .ring:nth-child(3) { animation: expand-alarm 0.8s ease-out infinite; animation-delay: 0.54s; }
+
+    @keyframes expand-alarm {
+      0% { opacity: 1; transform: scale(0.85); }
+      100% { opacity: 0; transform: scale(1.3); }
+    }
+
+    /* ── Main Button ── */
+    .alarm-btn {
+      position: relative;
+      z-index: 2;
+      width: 180px;
+      height: 180px;
+      border-radius: 50%;
+      border: none;
+      cursor: pointer;
+      background: var(--surface);
+      box-shadow:
+        0 0 0 6px rgba(26,79,163,0.1),
+        0 0 0 12px rgba(26,79,163,0.05),
+        0 8px 32px rgba(26,79,163,0.12),
+        inset 0 2px 4px rgba(255,255,255,0.9),
+        inset 0 -4px 8px rgba(26,79,163,0.08);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: transform 0.1s, box-shadow 0.2s;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    .alarm-btn:active { transform: scale(0.95); }
+
+    .alarm-btn .btn-icon {
+      font-size: 52px;
+      line-height: 1;
+      transition: transform 0.3s;
+    }
+
+    .alarm-btn .btn-label {
+      font-family: 'Rajdhani', sans-serif;
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 3px;
+      color: var(--text2);
+      text-transform: uppercase;
+    }
+
+    .alarm-btn.idle:hover {
+      box-shadow:
+        0 0 0 6px rgba(200,37,43,0.15),
+        0 0 0 12px rgba(200,37,43,0.06),
+        0 8px 36px rgba(200,37,43,0.18),
+        inset 0 2px 4px rgba(255,255,255,0.9),
+        inset 0 -4px 8px rgba(200,37,43,0.06);
+    }
+
+    .alarm-btn.alarming {
+      background: radial-gradient(circle at 35% 35%, #e03030, #9b1a1f);
+      box-shadow:
+        0 0 0 6px rgba(200,37,43,0.35),
+        0 0 0 14px rgba(200,37,43,0.15),
+        0 8px 48px rgba(200,37,43,0.4),
+        inset 0 2px 4px rgba(255,200,200,0.25),
+        inset 0 -4px 8px rgba(0,0,0,0.25);
+      animation: btn-throb 0.5s ease-in-out infinite alternate;
+    }
+
+    .alarm-btn.alarming .btn-label { color: rgba(255,255,255,0.9); }
+
+    @keyframes btn-throb {
+      from { transform: scale(1); }
+      to { transform: scale(1.04); }
+    }
+
+    .alarm-btn.viewer-locked {
+      cursor: default;
+      opacity: 0.55;
+      pointer-events: none;
+    }
+
+    /* ── Status Text ── */
+    .alarm-status-text {
+      font-family: 'Rajdhani', sans-serif;
+      font-size: 22px;
+      font-weight: 700;
+      letter-spacing: 4px;
+      text-transform: uppercase;
+      color: var(--gray);
+      transition: color 0.3s;
+      text-align: center;
+    }
+
+    body.alarming .alarm-status-text {
+      color: var(--red);
+      animation: flash-text 0.5s ease-in-out infinite alternate;
+      text-shadow: 0 0 12px rgba(200,37,43,0.3);
+    }
+
+    @keyframes flash-text {
+      from { opacity: 0.7; }
+      to { opacity: 1; }
+    }
+
+    /* ── Stop Button ── */
+    .stop-btn {
+      display: none;
+      background: var(--red-light);
+      border: 2px solid var(--red);
+      color: var(--red);
+      font-family: 'Rajdhani', sans-serif;
+      font-size: 14px;
+      font-weight: 700;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      padding: 12px 36px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: background 0.2s, color 0.2s;
+    }
+
+    body.alarming .stop-btn { display: block; }
+    .stop-btn:hover { background: var(--red); color: white; }
+
+    /* ── Viewer notice ── */
+    .viewer-notice {
+      display: none;
+      font-size: 11px;
+      letter-spacing: 1.5px;
+      color: var(--text2);
+      text-transform: uppercase;
+      text-align: center;
+      padding: 8px 16px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: var(--surface2);
+    }
+
+    /* ── Admin login button ── */
+    .admin-login-btn {
+      background: var(--gold-light);
+      border: 1px solid var(--gold-bright);
+      color: var(--gold);
+      font-family: 'Exo 2', sans-serif;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      padding: 8px 20px;
+      border-radius: 8px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      transition: background 0.2s, border-color 0.2s;
+    }
+    .admin-login-btn:hover { background: #faefc4; border-color: var(--gold); }
+    .admin-login-btn svg { width: 14px; height: 14px; fill: var(--gold); }
+
+    /* ── Admin logout btn ── */
+    .admin-logout-btn {
+      display: none;
+      background: var(--surface2);
+      border: 1px solid var(--border2);
+      color: var(--text2);
+      font-family: 'Exo 2', sans-serif;
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      padding: 5px 14px;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: border-color 0.2s, color 0.2s;
+    }
+    .admin-logout-btn:hover { border-color: var(--red); color: var(--red); }
+
+    /* ── Auth modal ── */
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(20,28,48,0.55);
+      z-index: 1000;
+      align-items: center;
+      justify-content: center;
+      backdrop-filter: blur(8px);
+    }
+    .modal-overlay.show { display: flex; }
+
+    .modal-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 36px 28px;
+      width: min(360px, 90vw);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 20px;
+      box-shadow: 0 20px 60px rgba(26,79,163,0.15);
+      position: relative;
+    }
+
+    .modal-box .modal-logo {
+      width: 72px;
+      height: 72px;
+      object-fit: contain;
+      mix-blend-mode: multiply;
+    }
+
+    .modal-title {
+      font-family: 'Rajdhani', sans-serif;
+      font-size: 20px;
+      font-weight: 700;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      text-align: center;
+      color: var(--text);
+    }
+
+    .modal-subtitle {
+      font-size: 11px;
+      color: var(--gray);
+      letter-spacing: 1px;
+      text-align: center;
+      line-height: 1.6;
+      margin-top: -10px;
+    }
+
+    /* Fingerprint button */
+    .fp-btn {
+      width: 90px;
+      height: 90px;
+      border-radius: 50%;
+      border: 2px solid var(--border2);
+      background: var(--blue-light);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: border-color 0.2s, box-shadow 0.2s;
+      position: relative;
+      box-shadow: 0 4px 16px rgba(26,79,163,0.1);
+    }
+    .fp-btn:hover { border-color: var(--blue-mid); box-shadow: 0 4px 24px rgba(37,99,235,0.2); }
+    .fp-btn:active { transform: scale(0.95); }
+    .fp-btn svg { width: 44px; height: 44px; fill: var(--blue-mid); opacity: 0.85; }
+
+    .fp-btn.scanning { border-color: var(--blue-mid); animation: fp-scan 0.8s ease-in-out infinite alternate; }
+    @keyframes fp-scan {
+      from { box-shadow: 0 0 10px rgba(37,99,235,0.15); }
+      to { box-shadow: 0 0 30px rgba(37,99,235,0.45); }
+    }
+
+    .fp-btn.success { border-color: var(--green); background: var(--green-light); }
+    .fp-btn.success svg { fill: var(--green); }
+    .fp-btn.error { border-color: var(--red); background: var(--red-light); }
+    .fp-btn.error svg { fill: var(--red); }
+
+    .fp-status {
+      font-size: 12px;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      color: var(--gray);
+      text-align: center;
+      min-height: 18px;
+    }
+    .fp-status.success-msg { color: var(--green); }
+    .fp-status.error-msg { color: var(--red); }
+
+    /* PIN fallback */
+    .pin-section { width: 100%; display: flex; flex-direction: column; gap: 10px; }
+
+    .pin-section label {
+      font-size: 10px;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: var(--text2);
+      font-weight: 600;
+    }
+
+    .pin-row { display: flex; gap: 8px; }
+
+    .pin-input {
+      flex: 1;
+      background: var(--surface2);
+      border: 1px solid var(--border2);
+      border-radius: 8px;
+      color: var(--text);
+      font-family: 'Exo 2', sans-serif;
+      font-size: 16px;
+      letter-spacing: 4px;
+      padding: 10px 14px;
+      text-align: center;
+      outline: none;
+    }
+    .pin-input:focus { border-color: var(--blue-mid); box-shadow: 0 0 0 3px rgba(37,99,235,0.12); }
+
+    .pin-submit {
+      background: var(--blue);
+      border: none;
+      border-radius: 8px;
+      color: #fff;
+      font-family: 'Exo 2', sans-serif;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 2px;
+      padding: 10px 16px;
+      cursor: pointer;
+      text-transform: uppercase;
+      transition: background 0.2s;
+    }
+    .pin-submit:hover { background: var(--blue-mid); }
+
+    .divider { width: 100%; display: flex; align-items: center; gap: 10px; }
+    .divider::before, .divider::after { content: ''; flex: 1; height: 1px; background: var(--border); }
+    .divider span { font-size: 10px; color: var(--gray); letter-spacing: 1px; text-transform: uppercase; }
+
+    .modal-close {
+      position: absolute;
+      top: 14px;
+      right: 16px;
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      color: var(--gray);
+      font-size: 16px;
+      cursor: pointer;
+      line-height: 1;
+      padding: 4px 8px;
+      border-radius: 6px;
+      transition: color 0.2s;
+    }
+    .modal-close:hover { color: var(--text); }
+
+    /* ── Info cards ── */
+    .info-grid {
+      width: 100%;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .info-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      box-shadow: 0 1px 4px rgba(26,79,163,0.06);
+    }
+
+    .info-card .ic-label {
+      font-size: 9px;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: var(--gray);
+      font-weight: 600;
+    }
+
+    .info-card .ic-value {
+      font-family: 'Rajdhani', sans-serif;
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .info-card .ic-value.green { color: var(--green); }
+    .info-card .ic-value.red { color: var(--red); }
+    .info-card .ic-value.gold { color: var(--gold); }
+
+    /* ── Log ── */
+    .log-section { width: 100%; }
+
+    .log-title {
+      font-size: 10px;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: var(--gray);
+      font-weight: 700;
+      margin-bottom: 8px;
+      padding-left: 2px;
+    }
+
+    .log-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      max-height: 140px;
+      overflow-y: auto;
+    }
+
+    .log-list::-webkit-scrollbar { width: 3px; }
+    .log-list::-webkit-scrollbar-track { background: transparent; }
+    .log-list::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 2px; }
+
+    .log-item {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--blue);
+      border-radius: 0 8px 8px 0;
+      padding: 8px 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      color: var(--text2);
+      animation: log-in 0.3s ease;
+    }
+
+    .log-item.alarm-log { border-left-color: var(--red); }
+    .log-item.stop-log  { border-left-color: var(--green); }
+
+    @keyframes log-in {
+      from { opacity: 0; transform: translateX(-8px); }
+      to   { opacity: 1; transform: translateX(0); }
+    }
+
+    .log-time { color: var(--gray); font-size: 10px; font-family: monospace; }
+
+    /* ── Footer ── */
+    .footer {
+      margin-top: auto;
+      text-align: center;
+      font-size: 10px;
+      color: var(--gray);
+      letter-spacing: 1px;
+      line-height: 1.8;
+    }
+
+    /* ── Install banner ── */
+    .install-banner {
+      display: none;
+      width: 100%;
+      background: var(--blue-light);
+      border: 1px solid rgba(26,79,163,0.2);
+      border-radius: 12px;
+      padding: 12px 16px;
+      align-items: center;
+      gap: 12px;
+      font-size: 12px;
+      color: var(--blue);
+      font-weight: 600;
+    }
+
+    .install-banner.show { display: flex; }
+    .install-banner button {
+      margin-left: auto;
+      background: var(--blue);
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      padding: 6px 14px;
+      font-weight: 700;
+      font-size: 11px;
+      cursor: pointer;
+      white-space: nowrap;
+      font-family: 'Exo 2', sans-serif;
+    }
+
+    /* ── Alarm overlay flash ── */
+    .alarm-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(200,37,43,0.06);
+      pointer-events: none;
+      z-index: 999;
+      animation: overlay-flash 0.5s ease-in-out infinite alternate;
+    }
+
+    body.alarming .alarm-overlay { display: block; }
+
+    @keyframes overlay-flash {
+      from { opacity: 0; }
+      to   { opacity: 1; }
+    }
+
+    /* ── Role row ── */
+    .role-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      width: 100%;
+      justify-content: center;
+    }
+  </style>
+</head>
+<body>
+  <div class="alarm-overlay"></div>
+
+  <!-- Admin Auth Modal -->
+  <div class="modal-overlay" id="authModal">
+    <div class="modal-box">
+      <button class="modal-close" id="modalClose" aria-label="Close">✕</button>
+
+      <!-- PNP Logo in modal -->
+      <img src="images.png" alt="PNP Logo" class="modal-logo" style="mix-blend-mode:multiply;" />
+
+      <div class="modal-title">Admin Access</div>
+      <p class="modal-subtitle">Use fingerprint authentication<br>to access administrator controls</p>
+
+      <!-- Fingerprint button -->
+      <button class="fp-btn" id="fpBtn" title="Tap to authenticate with fingerprint">
+        <!-- Fingerprint SVG icon -->
+        <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+          <path d="M17.81 4.47c-.08 0-.16-.02-.23-.06C15.66 3.42 14 3 12.01 3c-1.98 0-3.86.47-5.57 1.41-.24.13-.54.04-.68-.2-.13-.24-.04-.55.2-.68C7.82 2.52 9.86 2 12.01 2c2.13 0 3.99.47 6.03 1.52.25.13.34.43.21.67-.09.18-.26.28-.44.28zM3.5 9.72c-.1 0-.2-.03-.29-.09-.23-.16-.28-.47-.12-.7.99-1.4 2.25-2.5 3.75-3.27C9.98 4.04 14 4.03 17.15 6.07c1.5.89 2.68 2.12 3.48 3.64.14.26.05.57-.21.71-.26.14-.57.05-.71-.21-.72-1.37-1.79-2.45-3.1-3.25-2.87-1.85-6.64-1.85-9.19.01-1.29.66-2.35 1.67-3.16 2.96-.08.17-.24.29-.76.29zm6.25 12.07c-.13 0-.26-.05-.35-.15-.87-.87-1.34-1.43-2.01-2.64-.69-1.23-1.05-2.73-1.05-4.34 0-2.97 2.54-5.39 5.66-5.39s5.66 2.42 5.66 5.39c0 .28-.22.5-.5.5s-.5-.22-.5-.5c0-2.42-2.09-4.39-4.66-4.39-2.57 0-4.66 1.97-4.66 4.39 0 1.44.32 2.77.93 3.85.64 1.15 1.08 1.64 1.85 2.42.19.2.19.51 0 .71-.11.1-.24.15-.37.15zm7.17-1.85c-1.19 0-2.24-.3-3.1-.89-1.49-1.01-2.38-2.65-2.38-4.39 0-.28.22-.5.5-.5s.5.22.5.5c0 1.41.72 2.74 1.94 3.56.71.48 1.54.71 2.54.71.24 0 .64-.03 1.04-.1.27-.05.53.13.58.41.05.27-.13.53-.41.58-.57.11-1.07.12-1.21.12zM14.91 22c-.04 0-.09-.01-.13-.02-1.59-.44-2.63-1.03-3.72-2.1-1.4-1.39-2.17-3.24-2.17-5.22 0-1.62 1.38-2.94 3.08-2.94 1.7 0 3.08 1.32 3.08 2.94 0 1.07.93 1.94 2.08 1.94s2.08-.87 2.08-1.94c0-3.77-3.25-6.83-7.25-6.83-2.84 0-5.44 1.58-6.61 4.03-.39.81-.59 1.76-.59 2.8 0 .78.07 2.01.67 3.61.1.26-.03.55-.29.64-.26.1-.55-.04-.64-.29-.49-1.31-.73-2.61-.73-3.96 0-1.2.23-2.29.68-3.24 1.33-2.79 4.28-4.59 7.51-4.59 4.55 0 8.25 3.51 8.25 7.83 0 1.62-1.38 2.94-3.08 2.94s-3.08-1.32-3.08-2.94c0-1.07-.93-1.94-2.08-1.94s-2.08.87-2.08 1.94c0 1.71.66 3.31 1.87 4.51.95.94 1.86 1.46 3.27 1.85.27.07.42.35.35.61-.05.23-.26.38-.47.38z"/>
+        </svg>
+      </button>
+
+      <div class="fp-status" id="fpStatus">Tap fingerprint to verify</div>
+
+      <div class="divider"><span>or use PIN</span></div>
+
+      <div class="pin-section">
+        <label for="pinInput">Admin PIN</label>
+        <div class="pin-row">
+          <input type="password" id="pinInput" class="pin-input" maxlength="6" inputmode="numeric" placeholder="••••••" autocomplete="off" />
+          <button class="pin-submit" id="pinSubmit">Enter</button>
+        </div>
+        <div id="pinError" style="font-size:11px;color:var(--red);min-height:16px;text-align:center;letter-spacing:1px;"></div>
+      </div>
+
+    </div>
+  </div>
+
+  <div class="container">
+
+    <!-- Header -->
+    <div class="header">
+      <div class="header-top-row">
+        <!-- PNP Logo small icon -->
+        <div class="pnp-logo-wrap" title="Philippine National Police">
+          <img src="images.png" alt="PNP Logo" style="width:56px;height:56px;object-fit:contain;mix-blend-mode:multiply;" />
+        </div>
+
+        <div class="header-titles">
+          <div class="badge">PNP Station Protection</div>
+          <h1 class="app-title">LaLi<span>MPS</span></h1>
+          <p style="font-size:10px;color:var(--gray);letter-spacing:1px;">Alarm System</p>
+        </div>
+      </div>
+
+      <p class="subtitle">Chief of Police: PCPT Crisanto T. Benigay</p>
+
+      <!-- Role row -->
+      <div class="role-row">
+        <span class="role-badge viewer" id="roleBadge">👁 Viewer</span>
+        <button class="admin-login-btn" id="adminLoginBtn">
+          <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M17.81 4.47c-.08 0-.16-.02-.23-.06C15.66 3.42 14 3 12.01 3c-1.98 0-3.86.47-5.57 1.41-.24.13-.54.04-.68-.2-.13-.24-.04-.55.2-.68C7.82 2.52 9.86 2 12.01 2c2.13 0 3.99.47 6.03 1.52.25.13.34.43.21.67-.09.18-.26.28-.44.28zM3.5 9.72c-.1 0-.2-.03-.29-.09-.23-.16-.28-.47-.12-.7.99-1.4 2.25-2.5 3.75-3.27C9.98 4.04 14 4.03 17.15 6.07c1.5.89 2.68 2.12 3.48 3.64.14.26.05.57-.21.71-.26.14-.57.05-.71-.21-.72-1.37-1.79-2.45-3.1-3.25-2.87-1.85-6.64-1.85-9.19.01-1.29.66-2.35 1.67-3.16 2.96-.08.17-.24.29-.76.29zm6.25 12.07c-.13 0-.26-.05-.35-.15-.87-.87-1.34-1.43-2.01-2.64-.69-1.23-1.05-2.73-1.05-4.34 0-2.97 2.54-5.39 5.66-5.39s5.66 2.42 5.66 5.39c0 .28-.22.5-.5.5s-.5-.22-.5-.5c0-2.42-2.09-4.39-4.66-4.39-2.57 0-4.66 1.97-4.66 4.39 0 1.44.32 2.77.93 3.85.64 1.15 1.08 1.64 1.85 2.42.19.2.19.51 0 .71-.11.1-.24.15-.37.15zm7.17-1.85c-1.19 0-2.24-.3-3.1-.89-1.49-1.01-2.38-2.65-2.38-4.39 0-.28.22-.5.5-.5s.5.22.5.5c0 1.41.72 2.74 1.94 3.56.71.48 1.54.71 2.54.71.24 0 .64-.03 1.04-.1.27-.05.53.13.58.41.05.27-.13.53-.41.58-.57.11-1.07.12-1.21.12zM14.91 22c-.04 0-.09-.01-.13-.02-1.59-.44-2.63-1.03-3.72-2.1-1.4-1.39-2.17-3.24-2.17-5.22 0-1.62 1.38-2.94 3.08-2.94 1.7 0 3.08 1.32 3.08 2.94 0 1.07.93 1.94 2.08 1.94s2.08-.87 2.08-1.94c0-3.77-3.25-6.83-7.25-6.83-2.84 0-5.44 1.58-6.61 4.03-.39.81-.59 1.76-.59 2.8 0 .78.07 2.01.67 3.61.1.26-.03.55-.29.64-.26.1-.55-.04-.64-.29-.49-1.31-.73-2.61-.73-3.96 0-1.2.23-2.29.68-3.24 1.33-2.79 4.28-4.59 7.51-4.59 4.55 0 8.25 3.51 8.25 7.83 0 1.62-1.38 2.94-3.08 2.94s-3.08-1.32-3.08-2.94c0-1.07-.93-1.94-2.08-1.94s-2.08.87-2.08 1.94c0 1.71.66 3.31 1.87 4.51.95.94 1.86 1.46 3.27 1.85.27.07.42.35.35.61-.05.23-.26.38-.47.38z"/></svg>
+          Admin Login
+        </button>
+        <button class="admin-logout-btn" id="adminLogoutBtn">Logout</button>
+      </div>
+    </div>
+
+    <!-- Install banner -->
+    <div class="install-banner" id="installBanner">
+      📲 Add to Home Screen for quick access
+      <button id="installBtn">Install</button>
+    </div>
+
+    <!-- Status -->
+    <div class="status-bar">
+      <div class="status-indicator">
+        <div class="dot connecting" id="statusDot"></div>
+        <span id="statusText">Connecting...</span>
+      </div>
+      <div class="device-count" id="deviceCount">0 devices</div>
+    </div>
+
+    <!-- Alarm ring + button -->
+    <div class="alarm-ring-wrap">
+      <div class="ring"></div>
+      <div class="ring"></div>
+      <div class="ring"></div>
+      <button class="alarm-btn idle viewer-locked" id="alarmBtn">
+        <span class="btn-icon">🚨</span>
+        <span class="btn-label">ALARM</span>
+      </button>
+    </div>
+
+    <div class="alarm-status-text" id="alarmStatusText">SYSTEM READY</div>
+
+    <!-- Stop button (admin only) -->
+    <button class="stop-btn" id="stopBtn">■ STOP ALARM</button>
+
+    <!-- Viewer notice shown when alarm is active but user is viewer -->
+    <div class="viewer-notice" id="viewerNotice">👁 Viewer Mode — Only Administrator can control the alarm</div>
+
+    <!-- Info grid -->
+    <div class="info-grid">
+      <div class="info-card">
+        <span class="ic-label">Connection</span>
+        <span class="ic-value green" id="connStatus">Online</span>
+      </div>
+      <div class="info-card">
+        <span class="ic-label">Last Alarm</span>
+        <span class="ic-value gold" id="lastAlarm">—</span>
+      </div>
+      <div class="info-card">
+        <span class="ic-label">Alarms Today</span>
+        <span class="ic-value" id="alarmCount">0</span>
+      </div>
+      <div class="info-card">
+        <span class="ic-label">Device ID</span>
+        <span class="ic-value" id="deviceId" style="font-size:12px;">—</span>
+      </div>
+      <div class="info-card" style="grid-column:1/-1;">
+        <span class="ic-label">Background Alerts</span>
+        <span class="ic-value" id="pushStatus" style="font-size:13px;color:var(--gray);">Checking…</span>
+      </div>
+    </div>
+
+    <!-- Event log -->
+    <div class="log-section">
+      <div class="log-title">Event Log</div>
+      <ul class="log-list" id="logList">
+        <li class="log-item">
+          <span>System initialized</span>
+          <span class="log-time" id="initTime"></span>
+        </li>
+      </ul>
+    </div>
+
+    <!-- Footer -->
+    <div class="footer">
+      LaLibertadMPS Alarm System<br>
+      Chief of Police: PCPT Crisanto T. Benigay<br>
+      Developed by Pat Joey Y. Cajuson<br>
+      PNP Station Protection Use Only
+    </div>
+
+  </div>
+
+  <!-- Firebase SDK -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+    import { getDatabase, ref, set, get, onValue, push, serverTimestamp, onDisconnect }
+      from "https://www.gstatic.com/firebasejs/10.12.0/firebase-database.js";
+    import { getMessaging, getToken, onMessage }
+      from "https://www.gstatic.com/firebasejs/10.12.0/firebase-messaging.js";
+
+    const firebaseConfig = {
+      apiKey:            "AIzaSyC-i1dgXK3AZjUk-3qbgZJRcP7bQe9QAiY",
+      authDomain:        "lalimps-alarm-system.firebaseapp.com",
+      databaseURL:       "https://lalimps-alarm-system-default-rtdb.firebaseio.com",
+      projectId:         "lalimps-alarm-system",
+      storageBucket:     "lalimps-alarm-system.firebasestorage.app",
+      messagingSenderId: "139616891320",
+      appId:             "1:139616891320:web:d0faa030fe5f2a23351f4d"
+    };
+
+    const VAPID_KEY = 'BL3oLHUkTNVHVmXPa6BPe6gYjxSb8u0Mab6fjYkO452galmpt4OdImykbm51aKq9ymVZHrIlpCxuP4SZgqQomFQ';
+
+    // ─── SERVICE ACCOUNT — paste your key JSON here ───────────────────
+    // HOW TO GET THIS KEY:
+    //  1. Go to https://console.firebase.google.com
+    //  2. Project Settings → Service Accounts
+    //  3. Click "Generate new private key" → download the JSON file
+    //  4. Paste the entire JSON content below (replace the placeholder)
+    // NOTE: This key is visible in browser DevTools — internal use only.
+    const SERVICE_ACCOUNT_KEY = {
+      "type": "service_account",
+      "project_id": "lalimps-alarm-system",
+      "private_key_id": "65afc08190773cc68689795a67029f615c56cfb9",
+      "private_key": "-----BEGIN PRIVATE KEY-----\nMIIEvQIBADANBgkqhkiG9w0BAQEFAASCBKcwggSjAgEAAoIBAQDOfDUvOywpz045\nFETqEqJK8Q9Hj0HzFyuykWo6Flf9I9ElJEPLOtPrmHPcAI79kau1J67IXy3yLZsf\nE0+mLtpAmY74sr9ndwSDKY4eAJOIY/MZTBjLYRSB2eooJvwE2YYHZNlmV5Hoo4wS\nmb6t8YCjiVgBZ9fNYIR9Qe9qhyYi2XBm+Dv9Vus/mTV86bCBKpbI+U5OYMesBnkD\nWOjFlcUwLBXld8jXDn95j9u4hDI2OAzbvuVBhnIFq2UuzJ2Gd/gYl2h6Ie1otnxW\nkWRLqVflNwXiGeDTeUyMUTzx3SAn+YVJG7iuJMIIB01jSEgh/EItJn1fMrfXUMgq\nFwWAsX0pAgMBAAECggEALBCxwOyd1iZZiTDcLB/h5qBfJGRcLKaLOsZxpwfRq0IT\nhhuhJCPfye10/ERaP57wx+46DKTTR1WYPx995fcluJeMvWJYGpp5qgwaOijhU0AR\nRxrIR87l83gv0nXPXrGVOsq44nBZwQ31/Jo26SQa0cujrlkc4sVwQNLrZw6EgvcF\n+2eRzadcL2PF3hQFHvHOyCyCjAIlC3W6aM2O5ad0E4UKgxxTOogHdXSjEs7Y+mYb\nJk8Q/hmOJrs2pgb16mRtAOu099Cdd2hKwUdjhbbzmHutENCFQLiZKACpzJdrte78\n5NYyKz5SPkT3vwJWe7xW2fSmTT5PQ8oCEZAhaW0aKQKBgQD2MFNDWQRVj3YRyv71\nMKMcLqvLbbUwbWW++zHTExSUy760PyPdvkMX/6wz1/EuZHAavM/Ktnn+sUGGL/QM\nNWb0cRgHEs9Ka0RLA/GZFLJmP/Cb7/KhYycVV/JmSKmWqIQEy+7aOPfZX8HqJ5F3\nLzS7yInp792U/Sh9z4ikVCoPrwKBgQDWttE+r/FR8w65ymjlzIDuW5HPA0nwGX4+\nixBIj21/tD+7CzRIZSLJqxa23C7JOUnpnsPrQsY7UG9WR0OJkU6sWyglQ+4yh5v1\nn3Y6oR6Ho5q6/LQ5YC4DNc0tw93CSezdlh87fS8BP0HMvPBfkml32q6CV0UXr1bb\nxMn/CTFepwKBgQCCFksI/VKi+2mCQWezm/20eJzio5fofQYUgptzU1O+xGKC0BJd\nq5m8ZqdRxbt1rjDmj/qkvQN9p6BeDZzBjr5WUCRIKJJMWp39nZneL+eMzCCR5Zqp\n2MDgMFav4ZlrOKR5/GC8AvpEbKsE1d+xwMn2qCLn8I1/mr34rN8hJjALlQKBgC+6\nY7jzk0kMJnHWNIsgcmiJolfJ+12LzSxJ7Uyz1TtV7fS+ANk24gzCI0Jyn1PLkEqG\nKDbbmQUGVDlxjem+iyZ0/O+Lsh85Vcm7sKRHvGmaTILUOZunbZL5GqrZpynRFP4M\nqNSodxJn5VCFj0kvWpJx4ejHTWx+ZWhkziILARZxAoGAX09Q4EJXUEdq1+UWqKxk\nLpyIRT7BUbWuQ1wC47Zt4hu7n7YxsPoFBjTp+C5XH7MtVcGSTgB4tL1hDqNS6Ekx\nytrdzYEXw1VeQjw5w9dpzhM4Ed2Ljb4at+Tuo+5kGtiUg4BH0O64qp03tQwrZ3wu\nspM1MA+heZuUliPRqGlNpNA=\n-----END PRIVATE KEY-----\n",
+      "client_email": "firebase-adminsdk-fbsvc@lalimps-alarm-system.iam.gserviceaccount.com",
+      "client_id": "115965283906211033963",
+      "auth_uri": "https://accounts.google.com/o/oauth2/auth",
+      "token_uri": "https://oauth2.googleapis.com/token",
+      "auth_provider_x509_cert_url": "https://www.googleapis.com/oauth2/v1/certs",
+      "client_x509_cert_url": "https://www.googleapis.com/robot/v1/metadata/x509/firebase-adminsdk-fbsvc%40lalimps-alarm-system.iam.gserviceaccount.com",
+      "universe_domain": "googleapis.com"
+    };
+    // ──────────────────────────────────────────────────────────────────
+
+    // ── Get OAuth2 access token from service account (no backend needed) ──
+    async function getAccessToken() {
+      // Build JWT header + claim
+      const header  = { alg: 'RS256', typ: 'JWT' };
+      const now     = Math.floor(Date.now() / 1000);
+      const claim   = {
+        iss:   SERVICE_ACCOUNT_KEY.client_email,
+        scope: 'https://www.googleapis.com/auth/firebase.messaging',
+        aud:   SERVICE_ACCOUNT_KEY.token_uri,
+        iat:   now,
+        exp:   now + 3600
+      };
+
+      const b64 = obj => btoa(JSON.stringify(obj))
+        .replace(/=/g,'').replace(/\+/g,'-').replace(/\//g,'_');
+
+      const unsignedJWT = b64(header) + '.' + b64(claim);
+
+      // Import the RSA private key
+      const pemBody = SERVICE_ACCOUNT_KEY.private_key
+        .replace(/-----BEGIN PRIVATE KEY-----/, '')
+        .replace(/-----END PRIVATE KEY-----/, '')
+        .replace(/\n/g, '').replace(/\s/g, '');
+      const keyBytes = Uint8Array.from(atob(pemBody), c => c.charCodeAt(0));
+
+      const cryptoKey = await crypto.subtle.importKey(
+        'pkcs8', keyBytes.buffer,
+        { name: 'RSASSA-PKCS1-v1_5', hash: 'SHA-256' },
+        false, ['sign']
+      );
+
+      // Sign the JWT
+      const encoder  = new TextEncoder();
+      const sigBytes = await crypto.subtle.sign(
+        'RSASSA-PKCS1-v1_5', cryptoKey, encoder.encode(unsignedJWT)
+      );
+      const sig = btoa(String.fromCharCode(...new Uint8Array(sigBytes)))
+        .replace(/=/g,'').replace(/\+/g,'-').replace(/\//g,'_');
+
+      const jwt = unsignedJWT + '.' + sig;
+
+      // Exchange JWT for OAuth2 access token
+      const resp = await fetch(SERVICE_ACCOUNT_KEY.token_uri, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+        body: new URLSearchParams({
+          grant_type: 'urn:ietf:params:oauth:grant-type:jwt-bearer',
+          assertion:  jwt
+        })
+      });
+      const data = await resp.json();
+      if (!data.access_token) throw new Error('Token exchange failed: ' + JSON.stringify(data));
+      return data.access_token;
+    }
+
+    // Cache the access token so we don't re-sign on every alarm
+    let _cachedToken = null;
+    let _tokenExpiry = 0;
+    async function getCachedToken() {
+      if (_cachedToken && Date.now() < _tokenExpiry) return _cachedToken;
+      _cachedToken = await getAccessToken();
+      _tokenExpiry = Date.now() + 55 * 60 * 1000; // 55 min (token lasts 60)
+      return _cachedToken;
+    }
+
+    // ── Fan-out FCM push to ALL registered devices ──────────────────────
+    // Reads every token from Firebase, sends one push per token via FCM HTTP v1.
+    // This is what wakes up closed browsers on other devices.
+    async function fanoutPush(type) {
+      const isAlarm = type === 'ALARM_TRIGGERED';
+      const title   = isAlarm ? '🚨 INTRUSION ALERT'  : '✅ Alarm Stopped';
+      const body    = isAlarm
+        ? '⚠ Motion detected at PNP Station! Open app immediately.'
+        : 'LaLiMPS alarm has been deactivated.';
+
+      let accessToken;
+      try {
+        accessToken = await getCachedToken();
+      } catch(e) {
+        console.warn('Could not get FCM access token:', e);
+        addLog('⚠ Push fanout skipped — check service account key', '');
+        return;
+      }
+
+      // Load all FCM tokens from Firebase RTDB
+      const snap = await get(ref(db, 'fcmTokens'));
+      if (!snap.exists()) { console.log('No tokens to push to.'); return; }
+
+      const tokens = [];
+      snap.forEach(child => {
+        const t = child.val()?.token;
+        // ✅ FIX: Do NOT skip self. Even this device needs the push for
+        // background wakeup when browser is closed. The RTDB onValue()
+        // listener only works while the browser is OPEN — FCM push is the
+        // only mechanism that fires when the browser is fully closed.
+        if (t) tokens.push({ key: child.key, token: t });
+      });
+
+      if (tokens.length === 0) { console.log('No devices with FCM tokens.'); return; }
+
+      const projectId = SERVICE_ACCOUNT_KEY.project_id;
+      const fcmUrl    = `https://fcm.googleapis.com/v1/projects/${projectId}/messages:send`;
+
+      const staleKeys = [];
+      let sent = 0;
+
+      await Promise.all(tokens.map(async ({ key, token }) => {
+        const message = {
+          message: {
+            token,
+            notification: { title, body },
+            data: { type, timestamp: Date.now().toString() },
+            webpush: {
+              headers: { Urgency: 'high' },          // ✅ FIX: tells browser to wake immediately
+              notification: {
+                title, body,
+                icon:              '/icon-192.png',
+                badge:             '/icon-192.png',
+                tag:               'lalimps-alarm',
+                renotify:          true,
+                requireInteraction: isAlarm,
+                vibrate:           isAlarm ? [400,100,400,100,400,100,600] : [200],
+                silent:            false,
+                actions: isAlarm ? [
+                  { action: 'open',    title: '🔓 Open App' },
+                  { action: 'dismiss', title: 'Dismiss' }
+                ] : []
+              },
+              fcmOptions: { link: '/' }
+            },
+            android: {
+              priority: 'high',
+              notification: {
+                title, body,
+                sound:    'default',
+                priority: 'max',
+                defaultVibrateTimings: false,
+                vibrateTimingsMillis: isAlarm ? [400,100,400,100,400] : [200]
+              }
+            }
+          }
+        };
+
+        try {
+          const res = await fetch(fcmUrl, {
+            method:  'POST',
+            headers: {
+              'Authorization': 'Bearer ' + accessToken,
+              'Content-Type':  'application/json'
+            },
+            body: JSON.stringify(message)
+          });
+          const result = await res.json();
+          if (result.error) {
+            console.warn('FCM error for token:', result.error.message);
+            if (result.error.status === 'UNREGISTERED' || result.error.status === 'INVALID_ARGUMENT') {
+              staleKeys.push(key);
+            }
+          } else {
+            sent++;
+          }
+        } catch(e) { console.warn('FCM send failed:', e); }
+      }));
+
+      // Clean up stale tokens by their RTDB key
+      if (staleKeys.length) {
+        await Promise.all(staleKeys.map(k => set(ref(db, `fcmTokens/${k}`), null)));
+        console.log(`Removed ${staleKeys.length} stale FCM token(s)`);
+      }
+
+      console.log(`Push fanout: ${sent}/${tokens.length} delivered`);
+      addLog(`📡 Push sent to ${sent} device(s)`, '');
+    }
+
+    // ─── ADMIN PIN — change this to your desired PIN ───────────────────
+    // This is a simple client-side guard; for stronger security, validate
+    // via Firebase Auth or a Cloud Function on the server side.
+    const ADMIN_PIN = '112358';
+    // ───────────────────────────────────────────────────────────────────
+
+    const app  = initializeApp(firebaseConfig);
+    const db   = getDatabase(app);
+    const messaging = getMessaging(app);
+
+    // ── Role state ──────────────────────────────────────────────────────
+    let isAdmin = false;
+
+    function setAdminRole(val) {
+      isAdmin = val;
+      const roleBadge      = document.getElementById('roleBadge');
+      const alarmBtn       = document.getElementById('alarmBtn');
+      const stopBtn        = document.getElementById('stopBtn');
+      const adminLoginBtn  = document.getElementById('adminLoginBtn');
+      const adminLogoutBtn = document.getElementById('adminLogoutBtn');
+      const viewerNotice   = document.getElementById('viewerNotice');
+
+      if (isAdmin) {
+        roleBadge.className = 'role-badge admin';
+        roleBadge.textContent = '★ Administrator';
+        alarmBtn.classList.remove('viewer-locked');
+        adminLoginBtn.style.display = 'none';
+        adminLogoutBtn.style.display = 'inline-flex';
+        viewerNotice.style.display = 'none';
+        addLog('🔑 Admin session started', '');
+        // Store session
+        sessionStorage.setItem('lalimps_admin', '1');
+      } else {
+        roleBadge.className = 'role-badge viewer';
+        roleBadge.textContent = '👁 Viewer';
+        alarmBtn.classList.add('viewer-locked');
+        adminLoginBtn.style.display = '';
+        adminLogoutBtn.style.display = 'none';
+        // Show viewer notice if alarm is active
+        if (document.body.classList.contains('alarming')) {
+          viewerNotice.style.display = 'block';
+          stopBtn.style.display = 'none';
+        }
+        sessionStorage.removeItem('lalimps_admin');
+        addLog('👁 Switched to viewer mode', '');
+      }
+      updateStopBtnVisibility();
+    }
+
+    function updateStopBtnVisibility() {
+      const stopBtn      = document.getElementById('stopBtn');
+      const viewerNotice = document.getElementById('viewerNotice');
+      const alarming     = document.body.classList.contains('alarming');
+
+      if (alarming && isAdmin) {
+        stopBtn.style.display = 'block';
+        viewerNotice.style.display = 'none';
+      } else if (alarming && !isAdmin) {
+        stopBtn.style.display = 'none';
+        viewerNotice.style.display = 'block';
+      } else {
+        stopBtn.style.display = 'none';
+        viewerNotice.style.display = 'none';
+      }
+    }
+
+    // Restore admin session if still in same browser tab session
+    if (sessionStorage.getItem('lalimps_admin') === '1') {
+      isAdmin = true;
+    }
+
+    // ── Push notifications ──────────────────────────────────────────────
+    // Registers the service worker and saves the FCM token to Firebase.
+    // The Cloud Function reads these tokens and sends push to ALL of them
+    // when alarm state changes — so even CLOSED browsers get the alert.
+    async function setupPushNotifications() {
+      try {
+        const permission = await Notification.requestPermission();
+        if (permission !== 'granted') {
+          addLog('⚠ Notifications blocked — enable in browser settings', '');
+          const ps3 = document.getElementById('pushStatus');
+          if (ps3) { ps3.textContent = '🔕 Blocked — enable notifications in browser settings'; ps3.style.color = 'var(--red)'; ps3.style.fontSize = '11px'; }
+          return;
+        }
+
+        // Register FCM service worker at ROOT scope (required for background push).
+        // IMPORTANT: scope must be '/' not './' — some browsers treat './' as
+        // a relative sub-scope which breaks push delivery on closed browsers.
+        const swReg = await navigator.serviceWorker.register('./firebase-messaging-sw.js', { scope: '/' });
+        await navigator.serviceWorker.ready;
+
+        // Get or refresh FCM token
+        const token = await getToken(messaging, {
+          vapidKey: VAPID_KEY,
+          serviceWorkerRegistration: swReg
+        });
+
+        if (token) {
+          // ✅ FIX: Always save/overwrite token on each app open.
+          // FCM tokens rotate silently — saving every visit keeps the token fresh
+          // and ensures background push works after browser updates or token expiry.
+          await set(ref(db, `fcmTokens/${deviceId}`), {
+            token,
+            deviceId,
+            platform:  navigator.userAgent.slice(0, 80),
+            updatedAt: serverTimestamp()
+          });
+          addLog('🔔 Push notifications active (background alerts enabled)', '');
+          const ps = document.getElementById('pushStatus');
+          if (ps) { ps.textContent = '✅ Enabled — alerts work even when browser is closed'; ps.style.color = '#22c55e'; ps.style.fontSize = '11px'; }
+          console.log('FCM token registered:', token.slice(0, 20) + '...');
+        } else {
+          addLog('⚠ Could not get push token. Background alerts may not work.', '');
+          const ps2 = document.getElementById('pushStatus');
+          if (ps2) { ps2.textContent = '⚠ Token error — open app to receive alerts'; ps2.style.color = 'var(--gold)'; ps2.style.fontSize = '11px'; }
+        }
+      } catch(e) {
+        console.warn('Push notification setup failed:', e);
+        addLog('⚠ Push setup failed: ' + e.message, '');
+      }
+    }
+
+    // ── Foreground push message handler ─────────────────────────────────
+    // When the app IS open, FCM does not auto-show a notification.
+    // We handle it manually so the user still gets the alert.
+    onMessage(messaging, payload => {
+      console.log('Foreground FCM message:', payload);
+      const type    = payload.data?.type;
+      const isStop  = type === 'ALARM_STOPPED';
+      // Show browser notification even when app is open (foreground)
+      if (Notification.permission === 'granted') {
+        const title = payload.notification?.title || (isStop ? '✅ Alarm Stopped' : '🚨 INTRUSION ALERT');
+        const body  = payload.notification?.body  || (isStop ? 'LaLiMPS alarm deactivated.' : '⚠ Motion detected at PNP Station!');
+        navigator.serviceWorker.ready.then(reg => {
+          reg.showNotification(title, {
+            body,
+            icon:              './icon-192.png',
+            badge:             './icon-192.png',
+            tag:               'lalimps-alarm',
+            renotify:          true,
+            requireInteraction: !isStop,
+            vibrate:           isStop ? [200] : [400, 100, 400, 100, 400, 100, 600],
+            silent:            false
+          });
+        });
+      }
+    });
+
+
+    // ✅ FIX: Listen for postMessage from service worker.
+    // When a push arrives on a closed/backgrounded tab, the SW sends
+    // this message so the app plays sound & vibrates immediately,
+    // without waiting for the Firebase RTDB onValue to fire.
+    navigator.serviceWorker.addEventListener('message', event => {
+      const type = event.data?.type;
+      if (type === 'ALARM_TRIGGERED') {
+        if (!document.body.classList.contains('alarming')) {
+          activateAlarmUI();
+          addLog('📡 Push received — alarm activated', 'alarm-log');
+        }
+      } else if (type === 'ALARM_STOPPED') {
+        if (document.body.classList.contains('alarming')) {
+          deactivateAlarmUI();
+          addLog('📡 Push received — alarm stopped', 'stop-log');
+        }
+      }
+    });
+
+    // ── Device ID ───────────────────────────────────────────────────────
+    let deviceId = localStorage.getItem('lalimps_device_id');
+    if (!deviceId) {
+      deviceId = 'DEV-' + Math.random().toString(36).substr(2,6).toUpperCase();
+      localStorage.setItem('lalimps_device_id', deviceId);
+    }
+    document.getElementById('deviceId').textContent = deviceId;
+    document.getElementById('initTime').textContent = now();
+
+    if ('Notification' in window && 'serviceWorker' in navigator) {
+      setupPushNotifications();
+    }
+
+    // ✅ FIX: Pre-warm the OAuth token immediately on page load.
+    // getAccessToken() takes 300-800ms (RSA signing + HTTP round-trip).
+    // If we wait until the alarm button is pressed, there's a noticeable
+    // delay before the push fanout starts. Pre-warming caches the token
+    // so fanoutPush() is near-instant when the alarm fires.
+    setTimeout(() => {
+      getCachedToken().catch(e => console.warn('Token pre-warm failed:', e));
+    }, 2000); // 2s delay so it doesn't compete with FCM token registration
+
+    // ── Register cache service worker (offline support) ──────────────────
+    // ⚠ CRITICAL: Use a restricted scope '/sw-cache/' so this SW does NOT
+    // compete with firebase-messaging-sw.js for the root '/' scope.
+    // Two SWs fighting over the same scope causes push events to be swallowed.
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('./sw.js', { scope: '/sw-cache/' })
+        .then(() => console.log('Cache SW registered (restricted scope)'))
+        .catch(e => console.warn('Cache SW failed:', e));
+    }
+
+    // ── Presence ────────────────────────────────────────────────────────
+    const presenceRef = ref(db, `devices/${deviceId}`);
+    set(presenceRef, { online: true, lastSeen: serverTimestamp() });
+    onDisconnect(presenceRef).set({ online: false, lastSeen: serverTimestamp() });
+
+    onValue(ref(db, 'devices'), snap => {
+      let count = 0;
+      snap.forEach(child => { if (child.val()?.online) count++; });
+      document.getElementById('deviceCount').textContent = count + ' device' + (count !== 1 ? 's' : '');
+    });
+
+    // ── Alarm log restore ───────────────────────────────────────────────
+    let alarmCount = 0;
+    onValue(ref(db, 'alarm/log'), snap => {
+      let count = 0; let lastTs = null;
+      snap.forEach(child => {
+        const entry = child.val();
+        if (entry?.event === 'ALARM TRIGGERED') {
+          count++;
+          if (entry.time && (!lastTs || entry.time > lastTs)) lastTs = entry.time;
+        }
+      });
+      alarmCount = count;
+      document.getElementById('alarmCount').textContent = alarmCount;
+      if (lastTs) {
+        const d = new Date(lastTs);
+        document.getElementById('lastAlarm').textContent =
+          d.toLocaleTimeString('en-PH', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+      }
+    }, { onlyOnce: true });
+
+    // ── Connection state ────────────────────────────────────────────────
+    onValue(ref(db, '.info/connected'), snap => {
+      const connected = snap.val();
+      const dot = document.getElementById('statusDot');
+      const txt = document.getElementById('statusText');
+      const cs  = document.getElementById('connStatus');
+      if (connected) {
+        dot.className = 'dot'; txt.textContent = 'Connected';
+        cs.textContent = 'Online'; cs.className = 'ic-value green';
+      } else {
+        dot.className = 'dot offline'; txt.textContent = 'Offline';
+        cs.textContent = 'Offline'; cs.className = 'ic-value red';
+      }
+    });
+
+    // ── Alarm state listener ─────────────────────────────────────────────
+    let audio = null; let audioCtx = null; let vibInterval = null;
+
+    onValue(ref(db, 'alarm/state'), snap => {
+      if (snap.val() === 'ACTIVE') activateAlarmUI();
+      else deactivateAlarmUI();
+    });
+
+    // ── Alarm actions — ADMIN ONLY, hard-blocked for viewers ───────────
+    document.getElementById('alarmBtn').addEventListener('click', async () => {
+      if (!isAdmin) return; // viewers: do nothing, no modal, no feedback
+      if (document.body.classList.contains('alarming')) return;
+      // ✅ FIX: Fire RTDB write AND push fanout at the same time (parallel).
+      // Previously fanoutPush ran AFTER await set(), adding sequential delay.
+      const triggerTime = serverTimestamp();
+      await Promise.all([
+        set(ref(db, 'alarm/state'), 'ACTIVE'),
+        fanoutPush('ALARM_TRIGGERED').catch(e => console.warn('fanout error:', e))
+      ]);
+      await push(ref(db, 'alarm/log'), { event: 'ALARM TRIGGERED', by: deviceId, time: triggerTime });
+      alarmCount++;
+      document.getElementById('alarmCount').textContent = alarmCount;
+      document.getElementById('lastAlarm').textContent = now();
+      addLog('🚨 Alarm triggered by ' + deviceId, 'alarm-log');
+    });
+
+    document.getElementById('stopBtn').addEventListener('click', async () => {
+      if (!isAdmin) return; // viewers: do nothing
+      // ✅ FIX: Parallel RTDB write + push fanout
+      await Promise.all([
+        set(ref(db, 'alarm/state'), 'STOPPED'),
+        fanoutPush('ALARM_STOPPED').catch(e => console.warn('fanout error:', e))
+      ]);
+      await push(ref(db, 'alarm/log'), { event: 'ALARM STOPPED', by: deviceId, time: serverTimestamp() });
+      addLog('✅ Alarm stopped by ' + deviceId, 'stop-log');
+    });
+
+    function activateAlarmUI() {
+      document.body.classList.add('alarming');
+      document.getElementById('alarmBtn').className = 'alarm-btn alarming' + (isAdmin ? '' : ' viewer-locked');
+      document.getElementById('alarmStatusText').textContent = '⚠ INTRUSION ALERT ⚠';
+      updateStopBtnVisibility();
+      playAlarm();
+      vibrateDevice();
+    }
+
+    function deactivateAlarmUI() {
+      document.body.classList.remove('alarming');
+      document.getElementById('alarmBtn').className = 'alarm-btn idle' + (isAdmin ? '' : ' viewer-locked');
+      document.getElementById('alarmStatusText').textContent = 'SYSTEM READY';
+      updateStopBtnVisibility();
+      stopAudio();
+      if (vibInterval) { clearInterval(vibInterval); vibInterval = null; }
+    }
+
+    // Apply stored admin role visually on load
+    if (isAdmin) {
+      document.getElementById('roleBadge').className = 'role-badge admin';
+      document.getElementById('roleBadge').textContent = '★ Administrator';
+      document.getElementById('alarmBtn').classList.remove('viewer-locked');
+      document.getElementById('adminLoginBtn').style.display = 'none';
+      document.getElementById('adminLogoutBtn').style.display = 'inline-flex';
+    }
+
+    // ── Auth Modal ──────────────────────────────────────────────────────
+    window.openAuthModal = function() {
+      document.getElementById('authModal').classList.add('show');
+      document.getElementById('fpStatus').textContent = 'Tap fingerprint to verify';
+      document.getElementById('fpBtn').className = 'fp-btn';
+      document.getElementById('pinInput').value = '';
+      document.getElementById('pinError').textContent = '';
+    };
+
+    document.getElementById('modalClose').addEventListener('click', () => {
+      document.getElementById('authModal').classList.remove('show');
+    });
+
+    document.getElementById('adminLoginBtn').addEventListener('click', openAuthModal);
+
+    document.getElementById('adminLogoutBtn').addEventListener('click', () => {
+      setAdminRole(false);
+    });
+
+    // Fingerprint (WebAuthn biometric)
+    document.getElementById('fpBtn').addEventListener('click', async () => {
+      const fpBtn    = document.getElementById('fpBtn');
+      const fpStatus = document.getElementById('fpStatus');
+
+      if (!window.PublicKeyCredential) {
+        fpStatus.textContent = 'Biometrics not supported on this device';
+        fpStatus.className   = 'fp-status error-msg';
+        return;
+      }
+
+      // Check if platform authenticator (fingerprint/Face ID) is available
+      const available = await PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable().catch(() => false);
+      if (!available) {
+        fpStatus.textContent = 'No biometric sensor found. Use PIN.';
+        fpStatus.className   = 'fp-status error-msg';
+        return;
+      }
+
+      fpBtn.className    = 'fp-btn scanning';
+      fpStatus.textContent = 'Scanning…';
+      fpStatus.className   = 'fp-status';
+
+      try {
+        // We use a WebAuthn assertion challenge to verify device biometrics.
+        // Since this is a local-only check (no server), we create a credential
+        // on first use and verify it on subsequent uses.
+        const stored = localStorage.getItem('lalimps_webauthn_id');
+
+        if (!stored) {
+          // ── First-time registration ──────────────────────────────────
+          const challenge = crypto.getRandomValues(new Uint8Array(32));
+          const userId    = crypto.getRandomValues(new Uint8Array(16));
+
+          const credential = await navigator.credentials.create({
+            publicKey: {
+              challenge,
+              rp: { name: 'LaLiMPS Alarm', id: location.hostname || 'localhost' },
+              user: { id: userId, name: 'admin', displayName: 'Administrator' },
+              pubKeyCredParams: [{ alg: -7, type: 'public-key' }, { alg: -257, type: 'public-key' }],
+              authenticatorSelection: {
+                authenticatorAttachment: 'platform',
+                userVerification: 'required'
+              },
+              timeout: 30000
+            }
+          });
+
+          // Store credential ID for future assertions
+          const credId = btoa(String.fromCharCode(...new Uint8Array(credential.rawId)));
+          localStorage.setItem('lalimps_webauthn_id', credId);
+          localStorage.setItem('lalimps_webauthn_raw', JSON.stringify(Array.from(new Uint8Array(credential.rawId))));
+
+          fpBtn.className    = 'fp-btn success';
+          fpStatus.textContent = '✓ Biometric registered & verified';
+          fpStatus.className   = 'fp-status success-msg';
+          setTimeout(() => grantAdmin(), 800);
+
+        } else {
+          // ── Subsequent verification ──────────────────────────────────
+          const rawArr   = JSON.parse(localStorage.getItem('lalimps_webauthn_raw'));
+          const challenge = crypto.getRandomValues(new Uint8Array(32));
+
+          await navigator.credentials.get({
+            publicKey: {
+              challenge,
+              allowCredentials: [{
+                id: new Uint8Array(rawArr),
+                type: 'public-key',
+                transports: ['internal']
+              }],
+              userVerification: 'required',
+              timeout: 30000
+            }
+          });
+
+          fpBtn.className    = 'fp-btn success';
+          fpStatus.textContent = '✓ Identity verified';
+          fpStatus.className   = 'fp-status success-msg';
+          setTimeout(() => grantAdmin(), 600);
+        }
+
+      } catch (err) {
+        fpBtn.className    = 'fp-btn error';
+        if (err.name === 'NotAllowedError') {
+          fpStatus.textContent = 'Biometric cancelled. Try again or use PIN.';
+        } else {
+          fpStatus.textContent = 'Verification failed. Use PIN.';
+        }
+        fpStatus.className = 'fp-status error-msg';
+        console.warn('WebAuthn error:', err);
+      }
+    });
+
+    // PIN submit
+    document.getElementById('pinSubmit').addEventListener('click', verifyPin);
+    document.getElementById('pinInput').addEventListener('keydown', e => {
+      if (e.key === 'Enter') verifyPin();
+    });
+
+    function verifyPin() {
+      const val = document.getElementById('pinInput').value.trim();
+      if (val === ADMIN_PIN) {
+        document.getElementById('pinError').textContent = '';
+        grantAdmin();
+      } else {
+        document.getElementById('pinError').textContent = '✗ Incorrect PIN';
+        document.getElementById('pinInput').value = '';
+        document.getElementById('pinInput').focus();
+      }
+    }
+
+    function grantAdmin() {
+      document.getElementById('authModal').classList.remove('show');
+      setAdminRole(true);
+    }
+
+    // ── Audio / vibration ───────────────────────────────────────────────
+    // ✅ FIX: Pre-create AudioContext on first user gesture.
+    // On iOS Safari and Android Chrome, new AudioContext() is suspended
+    // until a user interaction. By creating it early (on first tap),
+    // we avoid the 200-500ms latency when the alarm fires.
+    let audioCtxPrewarmed = false;
+    document.addEventListener('touchstart', () => {
+      if (audioCtxPrewarmed) return;
+      audioCtxPrewarmed = true;
+      try {
+        const tmpCtx = new (window.AudioContext || window.webkitAudioContext)();
+        // Play a silent oscillator to unlock audio
+        const osc = tmpCtx.createOscillator();
+        const g   = tmpCtx.createGain();
+        g.gain.setValueAtTime(0, tmpCtx.currentTime);
+        osc.connect(g); g.connect(tmpCtx.destination);
+        osc.start(); osc.stop(tmpCtx.currentTime + 0.001);
+        // Keep the unlocked context so playAlarm() can reuse it
+        if (!audioCtx) { audioCtx = tmpCtx; }
+        else { tmpCtx.close(); }
+        console.log('AudioContext pre-warmed');
+      } catch(e) { /* silent */ }
+    }, { once: false, passive: true });
+
+    function playAlarm() {
+      try {
+        if (audioCtx) { audioCtx.close(); audioCtx = null; }
+        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        const ctx = audioCtx;
+        function siren() {
+          const duration = 3; const startTime = ctx.currentTime;
+          for (let i = 0; i < duration * 10; i++) {
+            const t = startTime + i * 0.1;
+            const freq = i % 2 === 0 ? 1400 : 800;
+            const osc = ctx.createOscillator(); const gain = ctx.createGain();
+            osc.connect(gain); gain.connect(ctx.destination);
+            osc.type = 'sawtooth'; osc.frequency.setValueAtTime(freq, t);
+            osc.frequency.linearRampToValueAtTime(i % 2 === 0 ? 800 : 1400, t + 0.1);
+            gain.gain.setValueAtTime(0.8, t); gain.gain.setValueAtTime(0.8, t + 0.09);
+            gain.gain.linearRampToValueAtTime(0, t + 0.1);
+            osc.start(t); osc.stop(t + 0.1);
+            const osc2 = ctx.createOscillator(); const gain2 = ctx.createGain();
+            osc2.connect(gain2); gain2.connect(ctx.destination);
+            osc2.type = 'square'; osc2.frequency.setValueAtTime(freq * 0.5, t);
+            osc2.frequency.linearRampToValueAtTime((i % 2 === 0 ? 800 : 1400) * 0.5, t + 0.1);
+            gain2.gain.setValueAtTime(0.8, t); gain2.gain.linearRampToValueAtTime(0, t + 0.1);
+            osc2.start(t); osc2.stop(t + 0.1);
+          }
+        }
+        siren(); audio = setInterval(siren, 2900);
+      } catch(e) { console.warn('Audio error:', e); }
+    }
+
+    function stopAudio() {
+      if (audio) { clearInterval(audio); audio = null; }
+      if (audioCtx) { audioCtx.close(); audioCtx = null; }
+    }
+
+    function vibrateDevice() {
+      if (!navigator.vibrate) return;
+      vibInterval = setInterval(() => navigator.vibrate([400,100,400,100,400]), 1200);
+    }
+
+    function now() {
+      return new Date().toLocaleTimeString('en-PH', { hour:'2-digit', minute:'2-digit', second:'2-digit' });
+    }
+
+    function addLog(msg, cls='') {
+      const list = document.getElementById('logList');
+      const li   = document.createElement('li');
+      li.className = 'log-item ' + cls;
+      li.innerHTML = `<span>${msg}</span><span class="log-time">${now()}</span>`;
+      list.prepend(li);
+      while (list.children.length > 20) list.removeChild(list.lastChild);
+    }
+
+    // ── PWA install ─────────────────────────────────────────────────────
+    let deferredPrompt;
+    window.addEventListener('beforeinstallprompt', e => {
+      e.preventDefault(); deferredPrompt = e;
+      document.getElementById('installBanner').classList.add('show');
+    });
+    document.getElementById('installBtn').addEventListener('click', async () => {
+      if (!deferredPrompt) return;
+      deferredPrompt.prompt();
+      const { outcome } = await deferredPrompt.userChoice;
+      if (outcome === 'accepted') document.getElementById('installBanner').classList.remove('show');
+      deferredPrompt = null;
+    });
+
+  </script>
+</body>
+</html>
